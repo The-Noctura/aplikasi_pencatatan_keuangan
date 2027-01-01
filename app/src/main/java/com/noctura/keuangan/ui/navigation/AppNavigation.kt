@@ -23,6 +23,8 @@ import androidx.navigation.navArgument
 import com.noctura.keuangan.data.repository.FinanceRepository
 import com.noctura.keuangan.ui.components.DefaultBottomNavItems
 import com.noctura.keuangan.ui.components.FloatingPillBottomBar
+import com.noctura.keuangan.ui.export.ExportScreen
+import com.noctura.keuangan.ui.export.ExportViewModel
 import com.noctura.keuangan.ui.home.HomeScreen
 import com.noctura.keuangan.ui.home.HomeViewModel
 import com.noctura.keuangan.ui.reports.DailyReportScreen
@@ -198,7 +200,13 @@ fun AppNavigation(repository: FinanceRepository) {
             }
 
             composable(AppRoutes.EXPORT) {
-                PlaceholderScreen("Export JSON", Modifier.padding(innerPadding))
+                val exportViewModel: ExportViewModel = viewModel(
+                    factory = ExportViewModel.Factory(repository)
+                )
+                ExportScreen(
+                    viewModel = exportViewModel,
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
     }

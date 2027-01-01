@@ -34,16 +34,16 @@
   - [x] Dialog Edit / Revisi Transaksi (entri baru berlabel `(revisi)`, validasi penuh sesuai bagian 5, `GOAL_COMPLETED` terkunci, nominal terkunci untuk tabungan selesai/terhapus)
   - [x] Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
 
-- [ ] **Tahap 5: Export JSON (Flow 8)**
-  - Schema JSON deskriptif (`kotlinx.serialization`)
-  - Layar Pengaturan / Export (pilih periode Harian/Mingguan/Bulanan + picker)
-  - Simpan file `export_[periode]_[tanggal].json` (MediaStore Downloads / cache + FileProvider) & share intent Android
-  - Popup konfirmasi dengan tombol OK
-  - Unit test pembuatan JSON & nama file export
-  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+- [x] **Tahap 5: Export JSON (Flow 8)**
+  - [x] Schema JSON deskriptif (`kotlinx.serialization`)
+  - [x] Layar Pengaturan / Export (pilih periode Harian/Mingguan/Bulanan + picker)
+  - [x] Simpan file `export_[periode]_[tanggal].json` (MediaStore Downloads / cache + FileProvider) & share intent Android
+  - [x] Popup konfirmasi dengan tombol OK
+  - [x] Unit test pembuatan JSON & nama file export
+  - [x] Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
 
-- [ ] **Verifikasi Akhir**
-  - Semua checklist tercentang
-  - Unit test & `assembleDebug` lulus
-  - `installDebug` jika HP tersambung
-  - Laporan akhir lengkap
+- [x] **Verifikasi Akhir**
+  - [x] Semua checklist tercentang
+  - [x] Unit test & `assembleDebug` lulus
+  - [ ] `installDebug` jika HP tersambung (tidak ada HP tersambung saat `adb devices`)
+  - [x] Laporan akhir lengkap
