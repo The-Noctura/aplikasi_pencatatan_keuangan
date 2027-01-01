@@ -44,6 +44,7 @@ import com.noctura.keuangan.data.local.CategoryKind
 import com.noctura.keuangan.data.local.MoneySource
 import com.noctura.keuangan.data.local.SavingsEntity
 import com.noctura.keuangan.domain.Formatters
+import com.noctura.keuangan.ui.components.AnimatedPopupEntry
 import com.noctura.keuangan.ui.components.CategorySelector
 import com.noctura.keuangan.ui.components.DateTimePickerField
 import com.noctura.keuangan.ui.components.MoneyTextField
@@ -112,13 +113,14 @@ fun AddExpenseDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = BgPage,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 24.dp)
-        ) {
+        AnimatedPopupEntry {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = BgPage,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 24.dp)
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -386,6 +388,7 @@ fun AddExpenseDialog(
                     }
                 }
             }
+        }
         }
     }
 }

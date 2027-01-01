@@ -1,8 +1,10 @@
 package com.noctura.keuangan.ui.reports
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -33,6 +36,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noctura.keuangan.R
 import com.noctura.keuangan.domain.Formatters
+import com.noctura.keuangan.ui.components.AnimatedRupiahText
+import com.noctura.keuangan.ui.components.pressScale
 import com.noctura.keuangan.ui.theme.BgPage
 import com.noctura.keuangan.ui.theme.BgSoftOuter
 import com.noctura.keuangan.ui.theme.BorderSoft
@@ -147,14 +152,16 @@ fun WeeklyReportScreen(
             ) {
                 SummaryMiniCard(
                     label = "Pemasukan",
-                    amount = "+ ${Formatters.formatRupiah(state.summary.totalIncome)}",
+                    amountValue = state.summary.totalIncome,
+                    formatter = { "+ ${Formatters.formatRupiah(it)}" },
                     backgroundColor = CardGreen,
                     amountColor = IncomeText,
                     modifier = Modifier.weight(1f)
                 )
                 SummaryMiniCard(
                     label = "Pengeluaran",
-                    amount = "− ${Formatters.formatRupiah(state.summary.totalExpense)}",
+                    amountValue = state.summary.totalExpense,
+                    formatter = { "− ${Formatters.formatRupiah(it)}" },
                     backgroundColor = CardCream,
                     amountColor = ExpenseText,
                     modifier = Modifier.weight(1f)
@@ -187,8 +194,11 @@ fun WeeklyReportScreen(
                         )
                     }
                     val net = state.summary.net
-                    Text(
-                        text = (if (net >= 0) "+" else "−") + " " + Formatters.formatRupiah(kotlin.math.abs(net)),
+                    AnimatedRupiahText(
+                        amount = net,
+                        formatter = { value ->
+                            (if (value >= 0) "+" else "−") + " " + Formatters.formatRupiah(kotlin.math.abs(value))
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = if (net >= 0) IncomeText else ExpenseText
@@ -272,15 +282,20 @@ fun WeeklyReportScreen(
                         val expense = day.summary.totalExpense
                         val net = day.summary.net
                         val isToday = day.date == LocalDate.now()
+                        val rowInteraction = remember(day.date) { MutableInteractionSource() }
 
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 52.dp)
+                                .pressScale(rowInteraction, pressedScale = 0.985f)
                                 .background(
                                     if (isToday) CardBlue.copy(alpha = 0.35f) else BgPage
                                 )
-                                .clickable { onOpenDaily(day.date) }
+                                .clickable(
+                                    interactionSource = rowInteraction,
+                                    indication = LocalIndication.current
+                                ) { onOpenDaily(day.date) }
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {

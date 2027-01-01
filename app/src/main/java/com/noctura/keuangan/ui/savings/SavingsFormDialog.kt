@@ -38,6 +38,7 @@ import com.noctura.keuangan.data.local.SavingsPeriod
 import com.noctura.keuangan.data.local.SavingsStatus
 import com.noctura.keuangan.domain.FinanceRules
 import com.noctura.keuangan.domain.Formatters
+import com.noctura.keuangan.ui.components.AnimatedPopupEntry
 import com.noctura.keuangan.ui.components.MoneyTextField
 import com.noctura.keuangan.ui.theme.AccentButton
 import com.noctura.keuangan.ui.theme.BgPage
@@ -88,13 +89,14 @@ fun SavingsFormDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = BgPage,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 24.dp)
-        ) {
+        AnimatedPopupEntry {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = BgPage,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 24.dp)
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -270,6 +272,7 @@ fun SavingsFormDialog(
                     }
                 }
             }
+        }
         }
     }
 }

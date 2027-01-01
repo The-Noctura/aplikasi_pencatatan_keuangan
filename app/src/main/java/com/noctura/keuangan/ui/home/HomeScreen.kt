@@ -1,6 +1,8 @@
 package com.noctura.keuangan.ui.home
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -33,9 +36,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noctura.keuangan.R
 import com.noctura.keuangan.domain.Formatters
+import com.noctura.keuangan.ui.components.AnimatedRupiahText
+import com.noctura.keuangan.ui.components.AppMotion
 import com.noctura.keuangan.ui.components.ConfirmationPopup
 import com.noctura.keuangan.ui.components.EmptyStateCard
 import com.noctura.keuangan.ui.components.TransactionRowCard
+import com.noctura.keuangan.ui.components.pressScale
 import com.noctura.keuangan.ui.theme.AccentButton
 import com.noctura.keuangan.ui.theme.BgPage
 import com.noctura.keuangan.ui.theme.BorderSoft
@@ -130,8 +136,8 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.labelLarge,
                                 color = TextSecondary
                             )
-                            Text(
-                                text = Formatters.formatRupiah(state.mainBalance),
+                            AnimatedRupiahText(
+                                amount = state.mainBalance,
                                 style = MaterialTheme.typography.headlineLarge,
                                 color = TextPrimary,
                                 fontWeight = FontWeight.Bold
@@ -154,8 +160,8 @@ fun HomeScreen(
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = TextPrimary
                                     )
-                                    Text(
-                                        text = Formatters.formatRupiah(state.totalActiveSavings),
+                                    AnimatedRupiahText(
+                                        amount = state.totalActiveSavings,
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
                                         color = TextPrimary
@@ -193,7 +199,12 @@ fun HomeScreen(
                             category = tx.categoryId?.let { state.categoriesById[it] },
                             savingsMap = state.allSavingsById,
                             showDate = true,
-                            onClick = { onOpenTransaction(tx.rootId) }
+                            onClick = { onOpenTransaction(tx.rootId) },
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = tween(AppMotion.LIST_FADE_IN_MS),
+                                placementSpec = tween(AppMotion.LIST_PLACEMENT_MS),
+                                fadeOutSpec = tween(AppMotion.LIST_FADE_OUT_MS)
+                            )
                         )
                     }
                 }
@@ -215,11 +226,15 @@ fun HomeScreen(
                         ),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    val addIncomeInteraction = remember { MutableInteractionSource() }
+                    val addExpenseInteraction = remember { MutableInteractionSource() }
                     Button(
                         onClick = viewModel::openAddIncome,
+                        interactionSource = addIncomeInteraction,
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 52.dp),
+                            .heightIn(min = 52.dp)
+                            .pressScale(addIncomeInteraction),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = AccentButton,
@@ -234,9 +249,11 @@ fun HomeScreen(
                     }
                     Button(
                         onClick = viewModel::openAddExpense,
+                        interactionSource = addExpenseInteraction,
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 52.dp),
+                            .heightIn(min = 52.dp)
+                            .pressScale(addExpenseInteraction),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = DarkSurface,

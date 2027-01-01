@@ -1,6 +1,9 @@
 package com.noctura.keuangan.ui.savings
 
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,7 +21,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -30,21 +32,31 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noctura.keuangan.R
 import com.noctura.keuangan.data.local.SavingsStatus
 import com.noctura.keuangan.domain.Formatters
+import com.noctura.keuangan.ui.components.AnimatedPopupEntry
+import com.noctura.keuangan.ui.components.AnimatedRupiahText
+import com.noctura.keuangan.ui.components.AppMotion
 import com.noctura.keuangan.ui.components.CircularProgressRing
 import com.noctura.keuangan.ui.components.ConfirmationPopup
 import com.noctura.keuangan.ui.components.EmptyStateCard
 import com.noctura.keuangan.ui.components.ErrorPopup
+import com.noctura.keuangan.ui.components.GoalCelebrationBurst
 import com.noctura.keuangan.ui.components.TransactionRowCard
+import com.noctura.keuangan.ui.components.pressScale
 import com.noctura.keuangan.ui.theme.AccentButton
 import com.noctura.keuangan.ui.theme.BgPage
 import com.noctura.keuangan.ui.theme.CardBlue
@@ -68,6 +80,18 @@ fun SavingsDetailScreen(
     val item = state.items.firstOrNull { it.savings.id == savingsId }
     val savingsTx = state.latestTransactions.filter { it.savingsId == savingsId }
 
+    var celebrationKey by remember(savingsId) { mutableIntStateOf(0) }
+    var previousStatus by remember(savingsId) { mutableStateOf<SavingsStatus?>(null) }
+    val currentStatus = item?.savings?.status
+    LaunchedEffect(currentStatus) {
+        if (previousStatus == SavingsStatus.ACTIVE && currentStatus == SavingsStatus.COMPLETED) {
+            celebrationKey += 1
+        }
+        if (currentStatus != null) {
+            previousStatus = currentStatus
+        }
+    }
+
     LaunchedEffect(state.deletedNavigateBack) {
         if (state.deletedNavigateBack && state.confirmationMessage == null) {
             viewModel.consumeDeletedNavigateBack()
@@ -75,6 +99,7 @@ fun SavingsDetailScreen(
         }
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -178,8 +203,11 @@ fun SavingsDetailScreen(
                                         style = MaterialTheme.typography.headlineMedium,
                                         color = TextPrimary
                                     )
-                                    Text(
-                                        text = "${Formatters.formatRupiah(item.displayFilled)} / ${Formatters.formatRupiah(item.savings.target)}",
+                                    AnimatedRupiahText(
+                                        amount = item.displayFilled,
+                                        formatter = { filled ->
+                                            "${Formatters.formatRupiah(filled)} / ${Formatters.formatRupiah(item.savings.target)}"
+                                        },
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = TextPrimary
@@ -258,7 +286,12 @@ fun SavingsDetailScreen(
                             category = tx.categoryId?.let { state.categoriesById[it] },
                             savingsMap = state.allSavingsById,
                             showDate = true,
-                            onClick = { onOpenTransaction(tx.rootId) }
+                            onClick = { onOpenTransaction(tx.rootId) },
+                            modifier = Modifier.animateItem(
+                                fadeInSpec = tween(AppMotion.LIST_FADE_IN_MS),
+                                placementSpec = tween(AppMotion.LIST_PLACEMENT_MS),
+                                fadeOutSpec = tween(AppMotion.LIST_FADE_OUT_MS)
+                            )
                         )
                     }
                 }
@@ -266,6 +299,8 @@ fun SavingsDetailScreen(
 
             // Bottom thumb-zone actions (Setor / Tarik for ACTIVE only)
             if (!isCompleted) {
+                val depositInteraction = remember { MutableInteractionSource() }
+                val withdrawInteraction = remember { MutableInteractionSource() }
                 Surface(color = BgPage, modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier
@@ -275,9 +310,11 @@ fun SavingsDetailScreen(
                     ) {
                         Button(
                             onClick = { viewModel.openDepositDialog(savingsId) },
+                            interactionSource = depositInteraction,
                             modifier = Modifier
                                 .weight(1f)
-                                .heightIn(min = 52.dp),
+                                .heightIn(min = 52.dp)
+                                .pressScale(depositInteraction),
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = AccentButton,
@@ -288,9 +325,11 @@ fun SavingsDetailScreen(
                         }
                         Button(
                             onClick = { viewModel.openWithdrawDialog(savingsId) },
+                            interactionSource = withdrawInteraction,
                             modifier = Modifier
                                 .weight(1f)
-                                .heightIn(min = 52.dp),
+                                .heightIn(min = 52.dp)
+                                .pressScale(withdrawInteraction),
                             shape = RoundedCornerShape(16.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = DarkSurface,
@@ -382,38 +421,47 @@ fun SavingsDetailScreen(
             else ->
                 "Tabungan \"${deleting.savings.name}\" akan dihapus. Saat ini isinya Rp 0 sehingga tidak ada pengembalian dana."
         }
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDialogs,
-            containerColor = BgPage,
-            shape = RoundedCornerShape(24.dp),
-            title = {
-                Text("Hapus Tabungan?", style = MaterialTheme.typography.titleLarge, color = ExpenseText)
-            },
-            text = {
-                Text(message, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = viewModel::dismissDialogs,
-                    modifier = Modifier.heightIn(min = 48.dp)
+        Dialog(onDismissRequest = viewModel::dismissDialogs) {
+            AnimatedPopupEntry {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = BgPage,
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Batal", color = TextSecondary)
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = { viewModel.deleteSavings(deleting.savings.id) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ExpenseText,
-                        contentColor = BgPage
-                    )
-                ) {
-                    Text("Hapus")
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text("Hapus Tabungan?", style = MaterialTheme.typography.titleLarge, color = ExpenseText)
+                        Text(message, style = MaterialTheme.typography.bodyLarge, color = TextPrimary)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            TextButton(
+                                onClick = viewModel::dismissDialogs,
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Text("Batal", color = TextSecondary)
+                            }
+                            Button(
+                                onClick = { viewModel.deleteSavings(deleting.savings.id) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ExpenseText,
+                                    contentColor = BgPage
+                                )
+                            ) {
+                                Text("Hapus")
+                            }
+                        }
+                    }
                 }
             }
-        )
+        }
     }
 
     // Error popup (including exact remaining amount when deposit exceeds remaining target)
@@ -440,5 +488,9 @@ fun SavingsDetailScreen(
                 }
             }
         )
+    }
+
+    // One-shot brief celebration burst when savings hits 100%
+    GoalCelebrationBurst(triggerKey = celebrationKey)
     }
 }

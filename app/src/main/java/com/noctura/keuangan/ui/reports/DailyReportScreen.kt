@@ -1,6 +1,7 @@
 package com.noctura.keuangan.ui.reports
 
 import android.app.DatePickerDialog
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noctura.keuangan.R
 import com.noctura.keuangan.domain.Formatters
+import com.noctura.keuangan.ui.components.AnimatedRupiahText
+import com.noctura.keuangan.ui.components.AppMotion
 import com.noctura.keuangan.ui.components.EmptyStateCard
 import com.noctura.keuangan.ui.components.TransactionRowCard
 import com.noctura.keuangan.ui.theme.BgPage
@@ -144,14 +147,16 @@ fun DailyReportScreen(
             ) {
                 SummaryMiniCard(
                     label = "Pemasukan",
-                    amount = "+ ${Formatters.formatRupiah(state.summary.totalIncome)}",
+                    amountValue = state.summary.totalIncome,
+                    formatter = { "+ ${Formatters.formatRupiah(it)}" },
                     backgroundColor = CardGreen,
                     amountColor = IncomeText,
                     modifier = Modifier.weight(1f)
                 )
                 SummaryMiniCard(
                     label = "Pengeluaran",
-                    amount = "− ${Formatters.formatRupiah(state.summary.totalExpense)}",
+                    amountValue = state.summary.totalExpense,
+                    formatter = { "− ${Formatters.formatRupiah(it)}" },
                     backgroundColor = CardCream,
                     amountColor = ExpenseText,
                     modifier = Modifier.weight(1f)
@@ -184,8 +189,11 @@ fun DailyReportScreen(
                         )
                     }
                     val net = state.summary.net
-                    Text(
-                        text = (if (net >= 0) "+" else "−") + " " + Formatters.formatRupiah(kotlin.math.abs(net)),
+                    AnimatedRupiahText(
+                        amount = net,
+                        formatter = { value ->
+                            (if (value >= 0) "+" else "−") + " " + Formatters.formatRupiah(kotlin.math.abs(value))
+                        },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = if (net >= 0) IncomeText else ExpenseText
@@ -220,7 +228,12 @@ fun DailyReportScreen(
                     category = tx.categoryId?.let { state.categoriesById[it] },
                     savingsMap = state.savingsById,
                     showDate = false,
-                    onClick = { onOpenTransaction(tx.rootId) }
+                    onClick = { onOpenTransaction(tx.rootId) },
+                    modifier = Modifier.animateItem(
+                        fadeInSpec = tween(AppMotion.LIST_FADE_IN_MS),
+                        placementSpec = tween(AppMotion.LIST_PLACEMENT_MS),
+                        fadeOutSpec = tween(AppMotion.LIST_FADE_OUT_MS)
+                    )
                 )
             }
         }
@@ -230,7 +243,8 @@ fun DailyReportScreen(
 @Composable
 internal fun SummaryMiniCard(
     label: String,
-    amount: String,
+    amountValue: Long,
+    formatter: (Long) -> String,
     backgroundColor: androidx.compose.ui.graphics.Color,
     amountColor: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier
@@ -249,8 +263,9 @@ internal fun SummaryMiniCard(
                 style = MaterialTheme.typography.labelMedium,
                 color = TextSecondary
             )
-            Text(
-                text = amount,
+            AnimatedRupiahText(
+                amount = amountValue,
+                formatter = formatter,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = amountColor

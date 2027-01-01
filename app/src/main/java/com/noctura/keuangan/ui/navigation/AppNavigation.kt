@@ -1,5 +1,11 @@
 package com.noctura.keuangan.ui.navigation
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +27,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.noctura.keuangan.data.repository.FinanceRepository
+import com.noctura.keuangan.ui.components.AppMotion
 import com.noctura.keuangan.ui.components.DefaultBottomNavItems
 import com.noctura.keuangan.ui.components.FloatingPillBottomBar
 import com.noctura.keuangan.ui.export.ExportScreen
@@ -97,7 +104,35 @@ fun AppNavigation(repository: FinanceRepository) {
         NavHost(
             navController = navController,
             startDestination = AppRoutes.HOME,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
+            enterTransition = {
+                fadeIn(animationSpec = tween(AppMotion.NAV_DURATION_MS, easing = FastOutSlowInEasing)) +
+                    slideInHorizontally(
+                        animationSpec = tween(AppMotion.NAV_DURATION_MS, easing = FastOutSlowInEasing),
+                        initialOffsetX = { fullWidth -> fullWidth / 5 }
+                    )
+            },
+            exitTransition = {
+                fadeOut(animationSpec = tween(AppMotion.NAV_DURATION_MS, easing = FastOutSlowInEasing)) +
+                    slideOutHorizontally(
+                        animationSpec = tween(AppMotion.NAV_DURATION_MS, easing = FastOutSlowInEasing),
+                        targetOffsetX = { fullWidth -> -fullWidth / 5 }
+                    )
+            },
+            popEnterTransition = {
+                fadeIn(animationSpec = tween(AppMotion.NAV_DURATION_MS, easing = FastOutSlowInEasing)) +
+                    slideInHorizontally(
+                        animationSpec = tween(AppMotion.NAV_DURATION_MS, easing = FastOutSlowInEasing),
+                        initialOffsetX = { fullWidth -> -fullWidth / 5 }
+                    )
+            },
+            popExitTransition = {
+                fadeOut(animationSpec = tween(AppMotion.NAV_DURATION_MS, easing = FastOutSlowInEasing)) +
+                    slideOutHorizontally(
+                        animationSpec = tween(AppMotion.NAV_DURATION_MS, easing = FastOutSlowInEasing),
+                        targetOffsetX = { fullWidth -> fullWidth / 5 }
+                    )
+            }
         ) {
             composable(AppRoutes.HOME) {
                 val homeViewModel: HomeViewModel = viewModel(

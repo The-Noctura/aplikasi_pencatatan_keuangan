@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.noctura.keuangan.domain.Formatters
+import com.noctura.keuangan.ui.components.AnimatedPopupEntry
 import com.noctura.keuangan.ui.components.DateTimePickerField
 import com.noctura.keuangan.ui.components.MoneyTextField
 import com.noctura.keuangan.ui.theme.AccentButton
@@ -64,13 +65,14 @@ fun SavingsTransferDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = BgPage,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 24.dp)
-        ) {
+        AnimatedPopupEntry {
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = BgPage,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 24.dp)
+            ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -180,6 +182,7 @@ fun SavingsTransferDialog(
                     }
                 }
             }
+        }
         }
     }
 }

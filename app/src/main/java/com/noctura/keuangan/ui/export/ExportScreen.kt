@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +48,7 @@ import com.noctura.keuangan.data.export.ExportPeriod
 import com.noctura.keuangan.domain.Formatters
 import com.noctura.keuangan.ui.components.ConfirmationPopup
 import com.noctura.keuangan.ui.components.ErrorPopup
+import com.noctura.keuangan.ui.components.pressScale
 import com.noctura.keuangan.ui.theme.AccentButton
 import com.noctura.keuangan.ui.theme.BgPage
 import com.noctura.keuangan.ui.theme.BorderSoft
@@ -376,14 +379,17 @@ fun ExportScreen(
         }
 
         // Bottom Export button
+        val exportInteraction = remember { MutableInteractionSource() }
         Surface(color = BgPage, modifier = Modifier.fillMaxWidth()) {
             Button(
                 onClick = { viewModel.exportJson(context) },
                 enabled = !state.isExporting,
+                interactionSource = exportInteraction,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp)
-                    .heightIn(min = 52.dp),
+                    .heightIn(min = 52.dp)
+                    .pressScale(exportInteraction),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = AccentButton,

@@ -3,11 +3,16 @@ package com.noctura.keuangan.ui.components
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +29,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -54,6 +58,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import com.noctura.keuangan.R
 import com.noctura.keuangan.data.local.CategoryEntity
 import com.noctura.keuangan.data.local.CategoryKind
@@ -88,38 +93,52 @@ fun ConfirmationPopup(
     message: String,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = BgPage,
-        shape = RoundedCornerShape(24.dp),
-        title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary
-            )
-        },
-        text = {
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = TextSecondary
-            )
-        },
-        confirmButton = {
-            Button(
-                onClick = onDismiss,
-                modifier = Modifier.heightIn(min = 48.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AccentButton,
-                    contentColor = TextPrimary
-                )
+    val okInteraction = remember { MutableInteractionSource() }
+    Dialog(onDismissRequest = onDismiss) {
+        AnimatedPopupEntry {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = BgPage,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text("OK", style = MaterialTheme.typography.labelLarge)
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TextPrimary
+                    )
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Button(
+                            onClick = onDismiss,
+                            interactionSource = okInteraction,
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .pressScale(okInteraction),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AccentButton,
+                                contentColor = TextPrimary
+                            )
+                        ) {
+                            Text("OK", style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                }
             }
         }
-    )
+    }
 }
 
 /**
@@ -133,62 +152,76 @@ fun ErrorPopup(
     onAction: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = BgPage,
-        shape = RoundedCornerShape(24.dp),
-        title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = ExpenseText
-            )
-        },
-        text = {
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge,
-                color = TextPrimary
-            )
-        },
-        dismissButton = if (actionLabel != null && onAction != null) {
-            {
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.heightIn(min = 48.dp)
+    val actionInteraction = remember { MutableInteractionSource() }
+    Dialog(onDismissRequest = onDismiss) {
+        AnimatedPopupEntry {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = BgPage,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("Tutup", color = TextSecondary)
-                }
-            }
-        } else null,
-        confirmButton = {
-            if (actionLabel != null && onAction != null) {
-                Button(
-                    onClick = onAction,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AccentButton,
-                        contentColor = TextPrimary
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = ExpenseText
                     )
-                ) {
-                    Text(actionLabel)
-                }
-            } else {
-                Button(
-                    onClick = onDismiss,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AccentButton,
-                        contentColor = TextPrimary
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = TextPrimary
                     )
-                ) {
-                    Text("OK")
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (actionLabel != null && onAction != null) {
+                            TextButton(
+                                onClick = onDismiss,
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Text("Tutup", color = TextSecondary)
+                            }
+                            Button(
+                                onClick = onAction,
+                                interactionSource = actionInteraction,
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .pressScale(actionInteraction),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = AccentButton,
+                                    contentColor = TextPrimary
+                                )
+                            ) {
+                                Text(actionLabel)
+                            }
+                        } else {
+                            Button(
+                                onClick = onDismiss,
+                                interactionSource = actionInteraction,
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .pressScale(actionInteraction),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = AccentButton,
+                                    contentColor = TextPrimary
+                                )
+                            ) {
+                                Text("OK")
+                            }
+                        }
+                    }
                 }
             }
         }
-    )
+    }
 }
 
 /**
@@ -436,110 +469,116 @@ private fun CreateCategoryDialog(
     var selectedColor by remember { mutableLongStateOf(CustomCategoryColors.first()) }
     var error by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = BgPage,
-        shape = RoundedCornerShape(24.dp),
-        title = {
-            Text(
-                text = if (kind == CategoryKind.INCOME) "Kategori Pemasukan Baru" else "Kategori Pengeluaran Baru",
-                style = MaterialTheme.typography.titleLarge
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column {
-                    Text("Nama kategori", style = MaterialTheme.typography.labelLarge)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = {
-                            name = it
-                            error = null
-                        },
-                        singleLine = true,
-                        placeholder = { Text("Contoh: Freelance") },
-                        isError = error != null,
-                        shape = RoundedCornerShape(16.dp),
-                        modifier = Modifier.fillMaxWidth()
+    Dialog(onDismissRequest = onDismiss) {
+        AnimatedPopupEntry {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = BgPage,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = if (kind == CategoryKind.INCOME) "Kategori Pemasukan Baru" else "Kategori Pengeluaran Baru",
+                        style = MaterialTheme.typography.titleLarge
                     )
-                    if (error != null) {
+                    Column {
+                        Text("Nama kategori", style = MaterialTheme.typography.labelLarge)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = error!!,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = ExpenseText
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = {
+                                name = it
+                                error = null
+                            },
+                            singleLine = true,
+                            placeholder = { Text("Contoh: Freelance") },
+                            isError = error != null,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
                         )
-                    }
-                }
-                Column {
-                    Text("Pilih warna teks", style = MaterialTheme.typography.labelLarge)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CustomCategoryColors.forEach { colorHex ->
-                            val isSelected = selectedColor == colorHex
-                            Box(
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isSelected) CardBlue else Color.Transparent)
-                                    .clickable { selectedColor = colorHex },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(30.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(colorHex))
-                                        .border(
-                                            width = if (isSelected) 2.dp else 0.dp,
-                                            color = if (isSelected) DarkSurface else Color.Transparent,
-                                            shape = CircleShape
-                                        )
-                                )
-                            }
+                        if (error != null) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = error!!,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ExpenseText
+                            )
                         }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = name.ifBlank { "Pratinjau warna teks kategori" },
-                        color = Color(selectedColor),
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    Column {
+                        Text("Pilih warna teks", style = MaterialTheme.typography.labelLarge)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CustomCategoryColors.forEach { colorHex ->
+                                val isSelected = selectedColor == colorHex
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(CircleShape)
+                                        .background(if (isSelected) CardBlue else Color.Transparent)
+                                        .clickable { selectedColor = colorHex },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(30.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(colorHex))
+                                            .border(
+                                                width = if (isSelected) 2.dp else 0.dp,
+                                                color = if (isSelected) DarkSurface else Color.Transparent,
+                                                shape = CircleShape
+                                            )
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = name.ifBlank { "Pratinjau warna teks kategori" },
+                            color = Color(selectedColor),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) {
+                            Text("Batal", color = TextSecondary)
+                        }
+                        Button(
+                            onClick = {
+                                if (name.isBlank()) {
+                                    error = "Nama kategori wajib diisi."
+                                } else {
+                                    onSave(name.trim(), selectedColor)
+                                }
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AccentButton,
+                                contentColor = TextPrimary
+                            )
+                        ) {
+                            Text("Simpan")
+                        }
+                    }
                 }
             }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                modifier = Modifier.heightIn(min = 48.dp)
-            ) {
-                Text("Batal", color = TextSecondary)
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    if (name.isBlank()) {
-                        error = "Nama kategori wajib diisi."
-                    } else {
-                        onSave(name.trim(), selectedColor)
-                    }
-                },
-                modifier = Modifier.heightIn(min = 48.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AccentButton,
-                    contentColor = TextPrimary
-                )
-            ) {
-                Text("Simpan")
-            }
         }
-    )
+    }
 }
 
 /**
@@ -575,14 +614,20 @@ fun TransactionRowCard(
         Formatters.formatTime(transaction.occurredAt)
     }
 
+    val cardInteraction = remember { MutableInteractionSource() }
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = BgPage,
         border = BorderStroke(1.dp, BorderSoft),
         modifier = modifier
             .fillMaxWidth()
+            .pressScale(cardInteraction, pressedScale = 0.975f)
             .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = cardInteraction,
+                indication = LocalIndication.current,
+                onClick = onClick
+            )
     ) {
         Row(
             modifier = Modifier
@@ -664,7 +709,19 @@ fun CircularProgressRing(
     strokeWidth: Dp = 7.dp
 ) {
     val clamped = progress.coerceIn(0f, 1f)
-    val percent = (clamped * 100f).toInt()
+    val animatedProgress by animateFloatAsState(
+        targetValue = clamped,
+        animationSpec = tween(
+            durationMillis = AppMotion.PROGRESS_DURATION_MS,
+            easing = FastOutSlowInEasing
+        ),
+        label = "savingsProgressRing"
+    )
+    val percent = if (animatedProgress >= 0.999f && clamped >= 1f) {
+        100
+    } else {
+        (animatedProgress * 100f).toInt()
+    }
     Box(
         modifier = Modifier.size(size),
         contentAlignment = Alignment.Center
@@ -681,7 +738,7 @@ fun CircularProgressRing(
             drawArc(
                 color = color,
                 startAngle = -90f,
-                sweepAngle = 360f * clamped,
+                sweepAngle = 360f * animatedProgress,
                 useCenter = false,
                 style = stroke
             )
@@ -759,12 +816,17 @@ fun FloatingPillBottomBar(
         ) {
             items.forEach { item ->
                 val isSelected = currentRoute == item.route
+                val itemInteraction = remember(item.route) { MutableInteractionSource() }
                 Box(
                     modifier = Modifier
                         .heightIn(min = 48.dp)
+                        .pressScale(itemInteraction, pressedScale = 0.93f)
                         .clip(RoundedCornerShape(24.dp))
                         .background(if (isSelected) AccentButton else Color.Transparent)
-                        .clickable { onNavigate(item.route) }
+                        .clickable(
+                            interactionSource = itemInteraction,
+                            indication = LocalIndication.current
+                        ) { onNavigate(item.route) }
                         .padding(
                             horizontal = if (isSelected) 16.dp else 14.dp,
                             vertical = 12.dp

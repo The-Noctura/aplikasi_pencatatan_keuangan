@@ -1,6 +1,8 @@
 package com.noctura.keuangan.ui.reports
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,8 +42,10 @@ import com.noctura.keuangan.R
 import com.noctura.keuangan.data.local.MoneySource
 import com.noctura.keuangan.data.local.TransactionType
 import com.noctura.keuangan.domain.Formatters
+import com.noctura.keuangan.ui.components.AppMotion
 import com.noctura.keuangan.ui.components.ConfirmationPopup
 import com.noctura.keuangan.ui.components.EmptyStateCard
+import com.noctura.keuangan.ui.components.pressScale
 import com.noctura.keuangan.ui.theme.AccentButton
 import com.noctura.keuangan.ui.theme.BgPage
 import com.noctura.keuangan.ui.theme.BorderSoft
@@ -271,7 +276,13 @@ fun TransactionDetailScreen(
                         shape = RoundedCornerShape(18.dp),
                         color = if (isNewest) CardGreen.copy(alpha = 0.45f) else BgPage,
                         border = BorderStroke(1.dp, BorderSoft),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItem(
+                                fadeInSpec = tween(AppMotion.LIST_FADE_IN_MS),
+                                placementSpec = tween(AppMotion.LIST_PLACEMENT_MS),
+                                fadeOutSpec = tween(AppMotion.LIST_FADE_OUT_MS)
+                            )
                     ) {
                         Column(
                             modifier = Modifier.padding(14.dp),
@@ -329,13 +340,16 @@ fun TransactionDetailScreen(
             }
 
             if (state.canRevise) {
+                val reviseInteraction = remember { MutableInteractionSource() }
                 Surface(color = BgPage, modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = viewModel::openReviseDialog,
+                        interactionSource = reviseInteraction,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp)
-                            .heightIn(min = 52.dp),
+                            .heightIn(min = 52.dp)
+                            .pressScale(reviseInteraction),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = AccentButton,
