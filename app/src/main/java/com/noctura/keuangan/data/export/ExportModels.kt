@@ -46,6 +46,7 @@ data class ExportTransactionItem(
     val jam: String,
     @SerialName("nama_keperluan")
     val namaKeperluan: String,
+    val keterangan: String = "",
     val kategori: String,
     val nominal: Long,
     val tipe: String,

@@ -272,11 +272,12 @@ class TransactionDetailViewModel(
     fun saveRevision(
         newAmount: Long?,
         newName: String,
+        newNote: String,
         newCategoryId: Long?,
         newOccurredAt: Long
     ) {
         if (newName.isBlank()) {
-            overlay.update { it.copy(dialogError = "Nama/keterangan transaksi wajib diisi.") }
+            overlay.update { it.copy(dialogError = "Nama transaksi wajib diisi.") }
             return
         }
         if (newAmount == null || newAmount <= 0L) {
@@ -289,6 +290,7 @@ class TransactionDetailViewModel(
                     rootId = rootId,
                     newAmount = newAmount,
                     newName = newName,
+                    newNote = newNote,
                     newCategoryId = newCategoryId,
                     newOccurredAt = newOccurredAt
                 )

@@ -102,6 +102,7 @@ object ExportBuilder {
                 waktuTransaksi = localDateTime.format(readableDateTimeFormatter),
                 jam = localDateTime.format(timeFormatter),
                 namaKeperluan = tx.name,
+                keterangan = tx.note,
                 kategori = categoryLabel,
                 nominal = tx.amount,
                 tipe = typeLabel,

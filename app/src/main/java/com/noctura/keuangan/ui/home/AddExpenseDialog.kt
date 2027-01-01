@@ -71,6 +71,7 @@ fun AddExpenseDialog(
     onDismiss: () -> Unit,
     onSave: (
         name: String,
+        note: String,
         amount: Long?,
         categoryId: Long?,
         source: MoneySource,
@@ -79,6 +80,7 @@ fun AddExpenseDialog(
     ) -> Unit
 ) {
     var name by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf("") }
     var rawAmount by remember { mutableStateOf("") }
     var selectedCategoryId by remember { mutableStateOf(categories.firstOrNull()?.id) }
     var selectedSource by remember { mutableStateOf(MoneySource.MAIN) }
@@ -145,6 +147,27 @@ fun AddExpenseDialog(
                         },
                         singleLine = true,
                         placeholder = { Text("Contoh: Makan siang") },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = DarkSurface,
+                            unfocusedBorderColor = BorderSoft
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Keterangan (opsional)",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = TextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        maxLines = 3,
+                        placeholder = { Text("Contoh: Beli di warung depan / catatan tambahan") },
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = DarkSurface,
@@ -342,6 +365,7 @@ fun AddExpenseDialog(
                         onClick = {
                             onSave(
                                 name,
+                                note,
                                 Formatters.parseAmountInput(rawAmount),
                                 selectedCategoryId,
                                 selectedSource,

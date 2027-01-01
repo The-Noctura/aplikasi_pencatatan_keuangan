@@ -53,9 +53,10 @@ fun AddIncomeDialog(
     onConsumeNewCategory: () -> Unit,
     onCreateCategory: (name: String, color: Long, kind: CategoryKind) -> Unit,
     onDismiss: () -> Unit,
-    onSave: (amount: Long?, categoryId: Long?, note: String, occurredAt: Long) -> Unit
+    onSave: (amount: Long?, categoryId: Long?, name: String, note: String, occurredAt: Long) -> Unit
 ) {
     var rawAmount by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var selectedCategoryId by remember { mutableStateOf(categories.firstOrNull()?.id) }
     var occurredAt by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -121,6 +122,27 @@ fun AddIncomeDialog(
 
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
+                        text = "Nama pemasukan (opsional)",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = TextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        singleLine = true,
+                        placeholder = { Text("Contoh: Gaji bulanan (kosong = nama kategori)") },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = DarkSurface,
+                            unfocusedBorderColor = BorderSoft
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
                         text = "Keterangan (opsional)",
                         style = MaterialTheme.typography.labelLarge,
                         color = TextPrimary
@@ -129,8 +151,8 @@ fun AddIncomeDialog(
                     OutlinedTextField(
                         value = note,
                         onValueChange = { note = it },
-                        singleLine = true,
-                        placeholder = { Text("Kosong = nama kategori") },
+                        maxLines = 3,
+                        placeholder = { Text("Contoh: Transfer dari kantor / catatan tambahan") },
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = DarkSurface,
@@ -171,6 +193,7 @@ fun AddIncomeDialog(
                             onSave(
                                 Formatters.parseAmountInput(rawAmount),
                                 selectedCategoryId,
+                                name,
                                 note,
                                 occurredAt
                             )

@@ -87,7 +87,7 @@ class ExportBuilderTest {
             TransactionEntity(
                 id = 2, rootId = 1, revision = 1,
                 type = TransactionType.INCOME, amount = 1_000_000L,
-                name = "Gaji revisi", categoryId = 1, source = MoneySource.MAIN,
+                name = "Gaji revisi", note = "Bonus lembur 2 hari", categoryId = 1, source = MoneySource.MAIN,
                 savingsId = null, occurredAt = ts, createdAt = ts + 1000
             ),
             TransactionEntity(
@@ -132,6 +132,8 @@ class ExportBuilderTest {
         assertEquals(500_000L, built.payload.tabunganAktif.first().terkumpulSaatIni)
         assertEquals(10, built.payload.tabunganAktif.first().persentaseProgres)
         assertTrue(built.jsonString.contains("\"total_pemasukan\": 1000000"))
+        assertTrue(built.jsonString.contains("\"nama_keperluan\": \"Gaji revisi\""))
+        assertTrue(built.jsonString.contains("\"keterangan\": \"Bonus lembur 2 hari\""))
         assertTrue(built.jsonString.contains("\"status_revisi\": \"revisi\""))
         assertTrue(built.jsonString.contains("\"tabungan_aktif\""))
     }

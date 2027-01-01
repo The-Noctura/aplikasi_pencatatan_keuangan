@@ -184,6 +184,8 @@ fun TransactionDetailScreen(
                                 color = amountColor
                             )
                             Spacer(modifier = Modifier.height(4.dp))
+                            DetailInfoRow("Nama", latest.name)
+                            DetailInfoRow("Keterangan", latest.note.ifBlank { "—" })
                             DetailInfoRow("Tipe", typeLabel)
                             DetailInfoRow("Kategori", categoryLabel, valueColor = categoryColor)
                             DetailInfoRow("Sumber Saldo", sourceLabel)
@@ -304,6 +306,13 @@ fun TransactionDetailScreen(
                                 fontWeight = FontWeight.SemiBold,
                                 color = TextPrimary
                             )
+                            if (rev.note.isNotBlank()) {
+                                Text(
+                                    text = "Keterangan: ${rev.note}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = TextSecondary
+                                )
+                            }
                             Text(
                                 text = "Waktu transaksi: ${Formatters.formatDateTime(rev.occurredAt)}",
                                 style = MaterialTheme.typography.labelMedium,

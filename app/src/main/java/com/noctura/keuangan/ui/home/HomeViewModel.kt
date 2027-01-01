@@ -152,7 +152,7 @@ class HomeViewModel(
         }
     }
 
-    fun saveIncome(amount: Long?, categoryId: Long?, note: String, occurredAt: Long) {
+    fun saveIncome(amount: Long?, categoryId: Long?, name: String, note: String, occurredAt: Long) {
         if (amount == null || amount <= 0L) {
             dialogState.update { it.copy(dialogError = "Nominal pemasukan harus angka lebih dari 0.") }
             return
@@ -162,7 +162,7 @@ class HomeViewModel(
             return
         }
         viewModelScope.launch {
-            when (val result = repository.addIncome(amount, categoryId, note, occurredAt)) {
+            when (val result = repository.addIncome(amount, categoryId, name, note, occurredAt)) {
                 is RepoResult.Success -> {
                     dialogState.update {
                         it.copy(
@@ -181,6 +181,7 @@ class HomeViewModel(
 
     fun saveExpense(
         name: String,
+        note: String,
         amount: Long?,
         categoryId: Long?,
         source: MoneySource,
@@ -203,6 +204,7 @@ class HomeViewModel(
             when (
                 val result = repository.addExpense(
                     name = name,
+                    note = note,
                     amount = amount,
                     categoryId = categoryId,
                     source = source,

@@ -75,6 +75,7 @@ class FinanceRepository(
         amount: Long,
         categoryId: Long,
         name: String,
+        note: String,
         occurredAt: Long
     ): RepoResult<Long> {
         return database.withTransaction {
@@ -85,12 +86,14 @@ class FinanceRepository(
             val category = categoryDao.getById(categoryId)
                 ?: return@withTransaction RepoResult.Error("Kategori tidak ditemukan.")
             val displayName = name.trim().ifEmpty { category.name }
+            val trimmedNote = note.trim()
             val now = System.currentTimeMillis()
             val id = insertOriginalTransaction(
                 TransactionEntity(
                     type = TransactionType.INCOME,
                     amount = amount,
                     name = displayName,
+                    note = trimmedNote,
                     categoryId = categoryId,
                     source = MoneySource.MAIN,
                     savingsId = null,
@@ -107,6 +110,7 @@ class FinanceRepository(
 
     suspend fun addExpense(
         name: String,
+        note: String,
         amount: Long,
         categoryId: Long,
         source: MoneySource,
@@ -142,11 +146,13 @@ class FinanceRepository(
 
             val now = System.currentTimeMillis()
             val trimmedName = name.trim()
+            val trimmedNote = note.trim()
             val id = insertOriginalTransaction(
                 TransactionEntity(
                     type = TransactionType.EXPENSE,
                     amount = amount,
                     name = trimmedName,
+                    note = trimmedNote,
                     categoryId = categoryId,
                     source = source,
                     savingsId = if (source == MoneySource.SAVINGS) savings?.id else null,
@@ -405,6 +411,7 @@ class FinanceRepository(
         rootId: Long,
         newAmount: Long,
         newName: String,
+        newNote: String,
         newCategoryId: Long?,
         newOccurredAt: Long
     ): RepoResult<Long> {
@@ -438,6 +445,7 @@ class FinanceRepository(
                     revision = latest.revision + 1,
                     amount = newAmount,
                     name = newName.trim(),
+                    note = newNote.trim(),
                     categoryId = newCategoryId,
                     occurredAt = newOccurredAt,
                     createdAt = now

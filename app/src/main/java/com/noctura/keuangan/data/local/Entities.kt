@@ -86,6 +86,7 @@ data class TransactionEntity(
     val type: TransactionType,
     val amount: Long,
     val name: String,
+    val note: String = "",
     val categoryId: Long?,
     val source: MoneySource,
     val savingsId: Long? = null,

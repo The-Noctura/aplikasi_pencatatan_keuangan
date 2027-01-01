@@ -57,9 +57,10 @@ fun ReviseTransactionDialog(
     onConsumeNewCategory: () -> Unit,
     onCreateCategory: (name: String, color: Long, kind: CategoryKind) -> Unit,
     onDismiss: () -> Unit,
-    onSave: (newAmount: Long?, newName: String, newCategoryId: Long?, newOccurredAt: Long) -> Unit
+    onSave: (newAmount: Long?, newName: String, newNote: String, newCategoryId: Long?, newOccurredAt: Long) -> Unit
 ) {
     var name by remember(latest) { mutableStateOf(latest.name) }
+    var note by remember(latest) { mutableStateOf(latest.note) }
     var rawAmount by remember(latest) { mutableStateOf(latest.amount.toString()) }
     var selectedCategoryId by remember(latest) { mutableStateOf(latest.categoryId) }
     var occurredAt by remember(latest) { mutableLongStateOf(latest.occurredAt) }
@@ -108,7 +109,7 @@ fun ReviseTransactionDialog(
 
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Nama / keterangan (wajib)",
+                        text = "Nama (wajib)",
                         style = MaterialTheme.typography.labelLarge,
                         color = TextPrimary
                     )
@@ -120,6 +121,27 @@ fun ReviseTransactionDialog(
                             onClearError()
                         },
                         singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = DarkSurface,
+                            unfocusedBorderColor = BorderSoft
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = "Keterangan (opsional)",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = TextPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { note = it },
+                        maxLines = 3,
+                        placeholder = { Text("Catatan tambahan (opsional)") },
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = DarkSurface,
@@ -185,7 +207,7 @@ fun ReviseTransactionDialog(
                     Button(
                         onClick = {
                             val amount = if (isAmountLocked) latest.amount else Formatters.parseAmountInput(rawAmount)
-                            onSave(amount, name, selectedCategoryId, occurredAt)
+                            onSave(amount, name, note, selectedCategoryId, occurredAt)
                         },
                         modifier = Modifier
                             .weight(1.4f)
