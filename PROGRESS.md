@@ -1,0 +1,49 @@
+# Progress Pembangunan Aplikasi Keuangan
+
+## Rencana & Tahapan (sesuai Spesifikasi Bagian 6)
+
+- [ ] **Tahap 1: Database + aturan saldo, dengan unit test untuk bagian 3–5**
+  - Konfigurasi Gradle (minSdk 26, Room, KSP, Navigation Compose, Lifecycle ViewModel Compose, kotlinx.serialization)
+  - Entity, Converter, DAO, AppDatabase (Room) + seed kategori awal
+  - Domain `FinanceRules` (saldo utama, saldo tabungan, laporan, aturan tabungan, aturan revisi)
+  - `FinanceRepository` dengan transaksi atomik (`withTransaction`)
+  - Unit test komprehensif untuk bagian 3, 4, dan 5 spesifikasi
+  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+
+- [ ] **Tahap 2: Pemasukan, pengeluaran, kategori (Flow 1–2)**
+  - Tema & komponen desain sesuai `docs/design.md` (warna pastel, pill navigasi gelap, popup konfirmasi OK, form satu kolom, keyboard angka & format rupiah otomatis)
+  - Navigasi utama & `KeuanganApp` (manual DI tanpa Hilt)
+  - Layar Beranda (ringkasan Saldo Utama, tombol Tambah Saldo & Tambah Pengeluaran di area jempol, daftar transaksi terbaru)
+  - Form Tambah Saldo (Flow 1) & Tambah Pengeluaran (Flow 2, termasuk dropdown tabungan aktif)
+  - Pemilih kategori teks berwarna tanpa ikon + tambah kategori custom
+  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+
+- [ ] **Tahap 3: Tabungan (Flow 3–5)**
+  - Layar Daftar Tabungan (card pastel + progress ring lingkaran + estimasi sisa periode + status terkunci 100% jika selesai)
+  - Form Tambah / Edit Tabungan dengan hitung estimasi otomatis
+  - Layar Detail Tabungan (riwayat transaksi tabungan, tombol Setor/Tarik saat aktif, edit, hapus)
+  - Dialog Setor (tolak jika melebihi sisa target + tampilkan nominal pas; selesaikan target jika pas)
+  - Dialog Tarik (tidak membuat status selesai)
+  - Hapus tabungan (peringatan dana kembali ke Saldo Utama untuk aktif; tanpa pengembalian untuk selesai)
+  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+
+- [ ] **Tahap 4: Catatan harian, mingguan, revisi (Flow 6–7)**
+  - Layar Catatan Harian (navigasi prev/next hari + date picker, ringkasan Pemasukan/Pengeluaran/Net, daftar transaksi terbaru termasuk Transfer yang tidak masuk total)
+  - Layar Catatan Mingguan (navigasi prev/next minggu Senin–Minggu, ringkasan mingguan, daftar 7 hari, tap hari → Catatan Harian)
+  - Layar Detail Transaksi (histori semua versi revisi; tanpa tombol Hapus)
+  - Dialog Edit / Revisi Transaksi (entri baru berlabel `(revisi)`, validasi penuh sesuai bagian 5, `GOAL_COMPLETED` terkunci, nominal terkunci untuk tabungan selesai/terhapus)
+  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+
+- [ ] **Tahap 5: Export JSON (Flow 8)**
+  - Schema JSON deskriptif (`kotlinx.serialization`)
+  - Layar Pengaturan / Export (pilih periode Harian/Mingguan/Bulanan + picker)
+  - Simpan file `export_[periode]_[tanggal].json` (MediaStore Downloads / cache + FileProvider) & share intent Android
+  - Popup konfirmasi dengan tombol OK
+  - Unit test pembuatan JSON & nama file export
+  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+
+- [ ] **Verifikasi Akhir**
+  - Semua checklist tercentang
+  - Unit test & `assembleDebug` lulus
+  - `installDebug` jika HP tersambung
+  - Laporan akhir lengkap
