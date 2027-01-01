@@ -10,13 +10,13 @@
   - [x] Unit test komprehensif untuk bagian 3, 4, dan 5 spesifikasi
   - [x] Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
 
-- [ ] **Tahap 2: Pemasukan, pengeluaran, kategori (Flow 1–2)**
-  - Tema & komponen desain sesuai `docs/design.md` (warna pastel, pill navigasi gelap, popup konfirmasi OK, form satu kolom, keyboard angka & format rupiah otomatis)
-  - Navigasi utama & `KeuanganApp` (manual DI tanpa Hilt)
-  - Layar Beranda (ringkasan Saldo Utama, tombol Tambah Saldo & Tambah Pengeluaran di area jempol, daftar transaksi terbaru)
-  - Form Tambah Saldo (Flow 1) & Tambah Pengeluaran (Flow 2, termasuk dropdown tabungan aktif)
-  - Pemilih kategori teks berwarna tanpa ikon + tambah kategori custom
-  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+- [x] **Tahap 2: Pemasukan, pengeluaran, kategori (Flow 1–2)**
+  - [x] Tema & komponen desain sesuai `docs/design.md` (warna pastel, pill navigasi gelap, popup konfirmasi OK, form satu kolom, keyboard angka & format rupiah otomatis)
+  - [x] Navigasi utama & `KeuanganApp` (manual DI tanpa Hilt)
+  - [x] Layar Beranda (ringkasan Saldo Utama, tombol Tambah Saldo & Tambah Pengeluaran di area jempol, daftar transaksi terbaru)
+  - [x] Form Tambah Saldo (Flow 1) & Tambah Pengeluaran (Flow 2, termasuk dropdown tabungan aktif)
+  - [x] Pemilih kategori teks berwarna tanpa ikon + tambah kategori custom
+  - [x] Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
 
 - [ ] **Tahap 3: Tabungan (Flow 3–5)**
   - Layar Daftar Tabungan (card pastel + progress ring lingkaran + estimasi sisa periode + status terkunci 100% jika selesai)
