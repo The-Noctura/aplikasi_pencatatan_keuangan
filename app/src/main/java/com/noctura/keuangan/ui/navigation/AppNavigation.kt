@@ -25,10 +25,17 @@ import com.noctura.keuangan.ui.components.DefaultBottomNavItems
 import com.noctura.keuangan.ui.components.FloatingPillBottomBar
 import com.noctura.keuangan.ui.home.HomeScreen
 import com.noctura.keuangan.ui.home.HomeViewModel
+import com.noctura.keuangan.ui.reports.DailyReportScreen
+import com.noctura.keuangan.ui.reports.DailyReportViewModel
+import com.noctura.keuangan.ui.reports.TransactionDetailScreen
+import com.noctura.keuangan.ui.reports.TransactionDetailViewModel
+import com.noctura.keuangan.ui.reports.WeeklyReportScreen
+import com.noctura.keuangan.ui.reports.WeeklyReportViewModel
 import com.noctura.keuangan.ui.savings.SavingsDetailScreen
 import com.noctura.keuangan.ui.savings.SavingsListScreen
 import com.noctura.keuangan.ui.savings.SavingsViewModel
 import com.noctura.keuangan.ui.theme.BgPage
+import java.time.LocalDate
 
 object AppRoutes {
     const val HOME = "home"
@@ -115,12 +122,34 @@ fun AppNavigation(repository: FinanceRepository) {
                         defaultValue = null
                     }
                 )
-            ) {
-                PlaceholderScreen("Catatan Harian", Modifier.padding(innerPadding))
+            ) { entry ->
+                val dateArg = entry.arguments?.getString("date")
+                val initialDate = dateArg?.let {
+                    runCatching { LocalDate.parse(it) }.getOrNull()
+                } ?: LocalDate.now()
+                val dailyViewModel: DailyReportViewModel = viewModel(
+                    factory = DailyReportViewModel.Factory(repository, initialDate)
+                )
+                DailyReportScreen(
+                    viewModel = dailyViewModel,
+                    onOpenTransaction = { rootId ->
+                        navController.navigate(AppRoutes.transactionDetail(rootId))
+                    },
+                    contentPadding = innerPadding
+                )
             }
 
             composable(AppRoutes.WEEKLY) {
-                PlaceholderScreen("Catatan Mingguan", Modifier.padding(innerPadding))
+                val weeklyViewModel: WeeklyReportViewModel = viewModel(
+                    factory = WeeklyReportViewModel.Factory(repository)
+                )
+                WeeklyReportScreen(
+                    viewModel = weeklyViewModel,
+                    onOpenDaily = { date ->
+                        navController.navigate(AppRoutes.dailyFor(date.toString()))
+                    },
+                    contentPadding = innerPadding
+                )
             }
 
             composable(AppRoutes.SAVINGS) {
@@ -157,8 +186,15 @@ fun AppNavigation(repository: FinanceRepository) {
             composable(
                 route = AppRoutes.TRANSACTION_DETAIL,
                 arguments = listOf(navArgument("rootId") { type = NavType.LongType })
-            ) {
-                PlaceholderScreen("Detail Transaksi", Modifier.padding(innerPadding))
+            ) { entry ->
+                val rootId = entry.arguments?.getLong("rootId") ?: 0L
+                val detailViewModel: TransactionDetailViewModel = viewModel(
+                    factory = TransactionDetailViewModel.Factory(repository, rootId)
+                )
+                TransactionDetailScreen(
+                    viewModel = detailViewModel,
+                    onBack = { navController.popBackStack() }
+                )
             }
 
             composable(AppRoutes.EXPORT) {

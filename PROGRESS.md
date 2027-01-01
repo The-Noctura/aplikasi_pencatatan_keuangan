@@ -27,12 +27,12 @@
   - [x] Hapus tabungan (peringatan dana kembali ke Saldo Utama untuk aktif; tanpa pengembalian untuk selesai)
   - [x] Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
 
-- [ ] **Tahap 4: Catatan harian, mingguan, revisi (Flow 6–7)**
-  - Layar Catatan Harian (navigasi prev/next hari + date picker, ringkasan Pemasukan/Pengeluaran/Net, daftar transaksi terbaru termasuk Transfer yang tidak masuk total)
-  - Layar Catatan Mingguan (navigasi prev/next minggu Senin–Minggu, ringkasan mingguan, daftar 7 hari, tap hari → Catatan Harian)
-  - Layar Detail Transaksi (histori semua versi revisi; tanpa tombol Hapus)
-  - Dialog Edit / Revisi Transaksi (entri baru berlabel `(revisi)`, validasi penuh sesuai bagian 5, `GOAL_COMPLETED` terkunci, nominal terkunci untuk tabungan selesai/terhapus)
-  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+- [x] **Tahap 4: Catatan harian, mingguan, revisi (Flow 6–7)**
+  - [x] Layar Catatan Harian (navigasi prev/next hari + date picker, ringkasan Pemasukan/Pengeluaran/Net, daftar transaksi terbaru termasuk Transfer yang tidak masuk total)
+  - [x] Layar Catatan Mingguan (navigasi prev/next minggu Senin–Minggu, ringkasan mingguan, daftar 7 hari, tap hari → Catatan Harian)
+  - [x] Layar Detail Transaksi (histori semua versi revisi; tanpa tombol Hapus)
+  - [x] Dialog Edit / Revisi Transaksi (entri baru berlabel `(revisi)`, validasi penuh sesuai bagian 5, `GOAL_COMPLETED` terkunci, nominal terkunci untuk tabungan selesai/terhapus)
+  - [x] Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
 
 - [ ] **Tahap 5: Export JSON (Flow 8)**
   - Schema JSON deskriptif (`kotlinx.serialization`)
