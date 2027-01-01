@@ -2,13 +2,13 @@
 
 ## Rencana & Tahapan (sesuai Spesifikasi Bagian 6)
 
-- [ ] **Tahap 1: Database + aturan saldo, dengan unit test untuk bagian 3–5**
-  - Konfigurasi Gradle (minSdk 26, Room, KSP, Navigation Compose, Lifecycle ViewModel Compose, kotlinx.serialization)
-  - Entity, Converter, DAO, AppDatabase (Room) + seed kategori awal
-  - Domain `FinanceRules` (saldo utama, saldo tabungan, laporan, aturan tabungan, aturan revisi)
-  - `FinanceRepository` dengan transaksi atomik (`withTransaction`)
-  - Unit test komprehensif untuk bagian 3, 4, dan 5 spesifikasi
-  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+- [x] **Tahap 1: Database + aturan saldo, dengan unit test untuk bagian 3–5**
+  - [x] Konfigurasi Gradle (minSdk 26, Room, KSP, Navigation Compose, Lifecycle ViewModel Compose, kotlinx.serialization)
+  - [x] Entity, Converter, DAO, AppDatabase (Room) + seed kategori awal
+  - [x] Domain `FinanceRules` (saldo utama, saldo tabungan, laporan, aturan tabungan, aturan revisi)
+  - [x] `FinanceRepository` dengan transaksi atomik (`withTransaction`)
+  - [x] Unit test komprehensif untuk bagian 3, 4, dan 5 spesifikasi
+  - [x] Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
 
 - [ ] **Tahap 2: Pemasukan, pengeluaran, kategori (Flow 1–2)**
   - Tema & komponen desain sesuai `docs/design.md` (warna pastel, pill navigasi gelap, popup konfirmasi OK, form satu kolom, keyboard angka & format rupiah otomatis)

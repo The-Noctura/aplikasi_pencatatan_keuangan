@@ -22,3 +22,5 @@
     - Pada popup sukses ditampilkan lokasi file dan opsi tutup (OK) serta tombol Bagikan langsung dari layar Export.
     - Untuk periode export: daftar tabungan aktif hanya berisi tabungan `status == ACTIVE && deletedAt == null`.
 12. **Kategori awal**: Database mengisi kategori awal default yang umum (Gaji, Bonus, Lainnya untuk Pemasukan; Makan & Minum, Transportasi, Belanja, Tagihan, Lainnya untuk Pengeluaran) dengan warna gelap berkontras tinggi (>= 4,5:1 terhadap latar putih/pastel). Pengguna tetap dapat membuat kategori custom sendiri kapan saja dari form transaksi.
+13. **Kompatibilitas AGP 9.5 + KSP**: Menggunakan KSP `2.3.6` (bukan `2.2.10-2.0.2`) karena AGP 9.5 memblokir penggunaan `kotlin.sourceSets` lama pada KSP di bawah `2.3.1`.
+14. **Strategi pengujian tanpa emulator**: Tidak menjalankan emulator/`connectedAndroidTest`. Aturan logika bagian 3–5 diuji via JVM unit test (`.\gradlew.bat testDebugUnitTest`), sedangkan UI & alur Flow 1–8 diverifikasi lewat penelusuran kode dari tombol sampai database dan kompilasi `assembleDebug`.
