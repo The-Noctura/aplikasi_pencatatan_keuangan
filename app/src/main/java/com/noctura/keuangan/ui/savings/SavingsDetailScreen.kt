@@ -297,7 +297,11 @@ fun SavingsDetailScreen(
                                 contentColor = BgPage
                             )
                         ) {
-                            Text("Tarik", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                text = "Tarik",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = BgPage
+                            )
                         }
                     }
                 }

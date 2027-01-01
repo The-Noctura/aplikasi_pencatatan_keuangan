@@ -246,6 +246,7 @@ fun HomeScreen(
                         Text(
                             text = "− Pengeluaran",
                             style = MaterialTheme.typography.labelLarge,
+                            color = BgPage,
                             maxLines = 1
                         )
                     }
