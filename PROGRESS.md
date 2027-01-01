@@ -18,14 +18,14 @@
   - [x] Pemilih kategori teks berwarna tanpa ikon + tambah kategori custom
   - [x] Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
 
-- [ ] **Tahap 3: Tabungan (Flow 3–5)**
-  - Layar Daftar Tabungan (card pastel + progress ring lingkaran + estimasi sisa periode + status terkunci 100% jika selesai)
-  - Form Tambah / Edit Tabungan dengan hitung estimasi otomatis
-  - Layar Detail Tabungan (riwayat transaksi tabungan, tombol Setor/Tarik saat aktif, edit, hapus)
-  - Dialog Setor (tolak jika melebihi sisa target + tampilkan nominal pas; selesaikan target jika pas)
-  - Dialog Tarik (tidak membuat status selesai)
-  - Hapus tabungan (peringatan dana kembali ke Saldo Utama untuk aktif; tanpa pengembalian untuk selesai)
-  - Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
+- [x] **Tahap 3: Tabungan (Flow 3–5)**
+  - [x] Layar Daftar Tabungan (card pastel + progress ring lingkaran + estimasi sisa periode + status terkunci 100% jika selesai)
+  - [x] Form Tambah / Edit Tabungan dengan hitung estimasi otomatis
+  - [x] Layar Detail Tabungan (riwayat transaksi tabungan, tombol Setor/Tarik saat aktif, edit, hapus)
+  - [x] Dialog Setor (tolak jika melebihi sisa target + tampilkan nominal pas; selesaikan target jika pas)
+  - [x] Dialog Tarik (tidak membuat status selesai)
+  - [x] Hapus tabungan (peringatan dana kembali ke Saldo Utama untuk aktif; tanpa pengembalian untuk selesai)
+  - [x] Verifikasi `.\gradlew.bat test` & `.\gradlew.bat assembleDebug` + `git commit`
 
 - [ ] **Tahap 4: Catatan harian, mingguan, revisi (Flow 6–7)**
   - Layar Catatan Harian (navigasi prev/next hari + date picker, ringkasan Pemasukan/Pengeluaran/Net, daftar transaksi terbaru termasuk Transfer yang tidak masuk total)

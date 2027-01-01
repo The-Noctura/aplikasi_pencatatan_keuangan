@@ -25,6 +25,9 @@ import com.noctura.keuangan.ui.components.DefaultBottomNavItems
 import com.noctura.keuangan.ui.components.FloatingPillBottomBar
 import com.noctura.keuangan.ui.home.HomeScreen
 import com.noctura.keuangan.ui.home.HomeViewModel
+import com.noctura.keuangan.ui.savings.SavingsDetailScreen
+import com.noctura.keuangan.ui.savings.SavingsListScreen
+import com.noctura.keuangan.ui.savings.SavingsViewModel
 import com.noctura.keuangan.ui.theme.BgPage
 
 object AppRoutes {
@@ -121,14 +124,34 @@ fun AppNavigation(repository: FinanceRepository) {
             }
 
             composable(AppRoutes.SAVINGS) {
-                PlaceholderScreen("Tabungan", Modifier.padding(innerPadding))
+                val savingsViewModel: SavingsViewModel = viewModel(
+                    factory = SavingsViewModel.Factory(repository)
+                )
+                SavingsListScreen(
+                    viewModel = savingsViewModel,
+                    onOpenDetail = { id ->
+                        navController.navigate(AppRoutes.savingsDetail(id))
+                    },
+                    contentPadding = innerPadding
+                )
             }
 
             composable(
                 route = AppRoutes.SAVINGS_DETAIL,
                 arguments = listOf(navArgument("savingsId") { type = NavType.LongType })
-            ) {
-                PlaceholderScreen("Detail Tabungan", Modifier.padding(innerPadding))
+            ) { entry ->
+                val savingsId = entry.arguments?.getLong("savingsId") ?: 0L
+                val savingsViewModel: SavingsViewModel = viewModel(
+                    factory = SavingsViewModel.Factory(repository)
+                )
+                SavingsDetailScreen(
+                    savingsId = savingsId,
+                    viewModel = savingsViewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenTransaction = { rootId ->
+                        navController.navigate(AppRoutes.transactionDetail(rootId))
+                    }
+                )
             }
 
             composable(
